@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Teacher Dashboard | CogniFlow AI{% endblock %}
+
+{% block content %}
+{% block show_sidebar %}True{% endblock %}
+{% block user_role %}teacher{% endblock %}
+{% block active_page %}dashboard{% endblock %}
+
+<div class="row g-4">
+    <!-- Header Banner -->
+    <div class="col-12">
+        <div class="gradient-header d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+            <div>
+                <h1 class="display-6 fw-bold text-white font-heading">Classroom Dashboard Overview</h1>
+                <p class="mb-0 text-white-50">Real-time assessment intelligence mapping student errors to core skill prerequisites.</p>
+            </div>
+            <div class="mt-3 mt-md-0 d-flex gap-2">
+                <a href="{% url 'frontend:assessment_create' %}" class="btn btn-light text-primary fw-bold px-4 py-2 border-0 shadow-sm">
+                    <i class="bi bi-plus-lg me-1"></i> New Assessment
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metric Cards -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="glass-card p-4 h-100 stat-card">
+            <div class="stat-icon stat-icon-brand"><i class="bi bi-people-fill"></i></div>
+            <div class="text-muted small fw-semibold">Total Students</div>
+            <h3 class="display-6 fw-bold font-heading my-1">{{ total_students|default:"148" }}</h3>
+            <div class="small text-muted mt-2"><i class="bi bi-person-plus me-1 text-primary"></i>5 joined this week</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="glass-card p-4 h-100 stat-card">
+            <div class="stat-icon stat-icon-info"><i class="bi bi-file-earmark-check-fill"></i></div>
+            <div class="text-muted small fw-semibold">Active Assessments</div>
+            <h3 class="display-6 fw-bold font-heading my-1">{{ active_assessments|default:"4" }}</h3>
+            <div class="small text-muted mt-2"><i class="bi bi-play-fill text-info"></i>2 closing in 24 hours</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="glass-card p-4 h-100 stat-card">
+            <div class="stat-icon stat-icon-danger"><i class="bi bi-exclamation-octagon-fill"></i></div>
+            <div class="text-muted small fw-semibold">Gaps Detected</div>
+            <h3 class="display-6 fw-bold font-heading my-1 text-danger">{{ learning_gaps_detected|default:"32" }}</h3>
+            <div class="small text-danger mt-2"><i class="bi bi-graph-down me-1"></i>High denominator errors</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="glass-card p-4 h-100 stat-card">
+            <div class="stat-icon stat-icon-success"><i class="bi bi-patch-check-fill"></i></div>
+            <div class="text-muted small fw-semibold">Class Avg Mastery</div>
+            <h3 class="display-6 fw-bold font-heading my-1">{{ average_class_mastery|default:"74.5" }}%</h3>
+            <div class="progress mt-2" style="height: 5px;">
+                <div class="progress-bar bg-success" role="progressbar" style="width: {{ average_class_mastery|default:'74.5' }}%;" aria-valuenow="{{ average_class_mastery|default:'74.5' }}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="col-lg-8">
+        <div class="glass-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="font-heading mb-0">Class Skill Mastery distribution</h5>
+                <a href="{% url 'frontend:teacher_analytics' %}" class="small text-decoration-none fw-semibold">Detail Analytics <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="chart-container position-relative" style="height: 350px;">
+                <canvas id="chart-skill-mastery"></canvas>
+            </div>
+        </div>
+        
+        <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="font-heading mb-0">Class Performance & Gap Resolution Trend</h5>
+                <span class="badge bg-success-subtle text-success small">6 Week History</span>
+            </div>
+            <div class="chart-container position-relative" style="height: 250px;">
+                <canvas id="chart-student-progress"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Learning Gaps Doughnut Chart widget -->
+        <div class="glass-card p-4 mb-4">
+            <h5 class="font-heading mb-3">Top Identified Gaps</h5>
+            <div class="chart-container position-relative mb-3" style="height: 200px;">
+                <canvas id="chart-learning-gaps"></canvas>
+            </div>
+            <div class="text-center small text-muted">Hover slices to see total impacted student counts.</div>
+        </div>
+
+        <!-- Recent Activities list feed -->
+        <div class="glass-card p-4">
+            <h5 class="font-heading mb-3">Recent Activity</h5>
+            <div class="activity-feed">
+                {% for act in recent_activities %}
+                    <div class="d-flex mb-3.5 pb-3 border-bottom last-border-none">
+                        <div class="me-3">
+                            {% if act.type == 'completion' %}
+                                <span class="badge bg-success-subtle text-success p-2 rounded-3"><i class="bi bi-person-check fs-6"></i></span>
+                            {% elif act.type == 'gap' %}
+                                <span class="badge bg-danger-subtle text-danger p-2 rounded-3"><i class="bi bi-exclamation-triangle fs-6"></i></span>
+                            {% elif act.type == 'creation' %}
+                                <span class="badge bg-primary-subtle text-primary p-2 rounded-3"><i class="bi bi-file-earmark-plus fs-6"></i></span>
+                            {% else %}
+                                <span class="badge bg-info-subtle text-info p-2 rounded-3"><i class="bi bi-stars fs-6"></i></span>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div class="small text-secondary">{{ act.text }}</div>
+                            <small class="text-muted text-xs"><i class="bi bi-clock me-1"></i>{{ act.time }}</small>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

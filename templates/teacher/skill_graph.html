@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Skill Graph Editor | CogniFlow AI{% endblock %}
+
+{% block content %}
+{% block show_sidebar %}True{% endblock %}
+{% block user_role %}teacher{% endblock %}
+{% block active_page %}skill_graph{% endblock %}
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="font-heading fw-bold mb-0">Skill Prerequisite Graph</h2>
+            <p class="text-muted small mb-0">Model skill nodes and specify prerequisite relationships for adaptive AI diagnostics.</p>
+        </div>
+        <div>
+            <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addSkillModal">
+                <i class="bi bi-plus-lg me-1"></i> Add Skill Node
+            </button>
+        </div>
+    </div>
+
+    <!-- Workspace Controls Tip -->
+    <div class="alert alert-info border-0 rounded-4 bg-info-subtle text-info d-flex align-items-center mb-4" role="alert">
+        <i class="bi bi-info-circle-fill fs-5 me-3"></i>
+        <div class="small">
+            <strong>Workspace Guide:</strong> You can drag the nodes around to organize your map. The AI diagnostic engine follows the direction arrows (dashed paths) to pinpoint gaps.
+        </div>
+    </div>
+
+    <!-- Skill Graph Sandbox Workspace -->
+    <div class="skill-graph-container position-relative" id="skill-graph">
+        <!-- SVG Connections Layer -->
+        <svg class="skill-graph-svg" id="skill-graph-connections"></svg>
+
+        <!-- Node 1: Tables -->
+        <div class="skill-node" id="node-tables" style="left: 220px; top: 40px;">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="skill-node-header text-muted">Math</span>
+                <span class="badge rounded-pill bg-success-subtle text-success">Basic</span>
+            </div>
+            <div class="skill-node-title">Times Tables</div>
+            <div class="d-flex justify-content-end mt-2 pt-2 border-top">
+                <button class="btn btn-sm btn-link p-0 me-2 btn-edit-node node-action-btn" data-bs-toggle="modal" data-bs-target="#editSkillModal">
+                    <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-link p-0 text-danger node-action-btn" onclick="document.getElementById('node-tables').remove();">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Node 2: Multiplication -->
+        <div class="skill-node" id="node-mult" style="left: 220px; top: 160px;">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="skill-node-header text-muted">Math</span>
+                <span class="badge rounded-pill bg-success-subtle text-success">Basic</span>
+            </div>
+            <div class="skill-node-title">Multiplication</div>
+            <div class="d-flex justify-content-end mt-2 pt-2 border-top">
+                <button class="btn btn-sm btn-link p-0 me-2 btn-edit-node node-action-btn" data-bs-toggle="modal" data-bs-target="#editSkillModal">
+                    <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-link p-0 text-danger node-action-btn" onclick="document.getElementById('node-mult').remove();">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Node 3: Fractions -->
+        <div class="skill-node" id="node-frac" style="left: 220px; top: 280px;">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="skill-node-header text-muted">Math</span>
+                <span class="badge rounded-pill bg-primary-subtle text-primary">Intermediate</span>
+            </div>
+            <div class="skill-node-title">Fractions</div>
+            <div class="d-flex justify-content-end mt-2 pt-2 border-top">
+                <button class="btn btn-sm btn-link p-0 me-2 btn-edit-node node-action-btn" data-bs-toggle="modal" data-bs-target="#editSkillModal">
+                    <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-link p-0 text-danger node-action-btn" onclick="document.getElementById('node-frac').remove();">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Node 4: Algebra -->
+        <div class="skill-node" id="node-alg" style="left: 220px; top: 400px;">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="skill-node-header text-muted">Math</span>
+                <span class="badge rounded-pill bg-danger-subtle text-danger">Advanced</span>
+            </div>
+            <div class="skill-node-title">Algebra Basics</div>
+            <div class="d-flex justify-content-end mt-2 pt-2 border-top">
+                <button class="btn btn-sm btn-link p-0 me-2 btn-edit-node node-action-btn" data-bs-toggle="modal" data-bs-target="#editSkillModal">
+                    <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-link p-0 text-danger node-action-btn" onclick="document.getElementById('node-alg').remove();">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Skill Modal -->
+<div class="modal fade" id="addSkillModal" tabindex="-1" aria-labelledby="addSkillModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card-no-hover border-white-10">
+            <div class="modal-header">
+                <h5 class="modal-title font-heading fw-bold" id="addSkillModalLabel">Add Skill Node</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="add-skill-name" class="form-label small fw-semibold">Skill Title</label>
+                    <input type="text" class="form-control" id="add-skill-name" placeholder="e.g. Division Foundations">
+                </div>
+                <div class="mb-3">
+                    <label for="add-skill-level" class="form-label small fw-semibold">Difficulty Level</label>
+                    <select class="form-select" id="add-skill-level">
+                        <option>Basic</option>
+                        <option>Intermediate</option>
+                        <option>Advanced</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="add-skill-prereq" class="form-label small fw-semibold">Connect Prerequisite (optional)</label>
+                    <select class="form-select" id="add-skill-prereq">
+                        <option value="">No Prerequisite</option>
+                        <option value="node-tables">Times Tables</option>
+                        <option value="node-mult">Multiplication</option>
+                        <option value="node-frac">Fractions</option>
+                        <option value="node-alg">Algebra Basics</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary-custom" id="save-add-skill">Add Node</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Skill Modal -->
+<div class="modal fade" id="editSkillModal" tabindex="-1" aria-labelledby="editSkillModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card-no-hover border-white-10">
+            <div class="modal-header">
+                <h5 class="modal-title font-heading fw-bold" id="editSkillModalLabel">Edit Skill Node</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-skill-id">
+                <div class="mb-3">
+                    <label for="edit-skill-name" class="form-label small fw-semibold">Skill Title</label>
+                    <input type="text" class="form-control" id="edit-skill-name">
+                </div>
+                <div class="mb-3">
+                    <label for="edit-skill-level" class="form-label small fw-semibold">Difficulty Level</label>
+                    <select class="form-select" id="edit-skill-level">
+                        <option>Basic</option>
+                        <option>Intermediate</option>
+                        <option>Advanced</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary-custom" id="save-edit-skill">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

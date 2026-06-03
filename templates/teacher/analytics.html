@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Diagnostic Analytics | CogniFlow AI{% endblock %}
+
+{% block content %}
+{% block show_sidebar %}True{% endblock %}
+{% block user_role %}teacher{% endblock %}
+{% block active_page %}analytics{% endblock %}
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="font-heading fw-bold mb-0">Classroom Diagnostic Analytics</h2>
+            <p class="text-muted small mb-0">Detailed statistical reviews of conceptual learning gaps and performance trends.</p>
+        </div>
+        <div>
+            <button class="btn btn-outline-custom me-2" onclick="window.print();"><i class="bi bi-printer me-1"></i> Print PDF</button>
+        </div>
+    </div>
+
+    <!-- First row of Charts -->
+    <div class="row g-4 mb-4">
+        <!-- Performance Trend Line Chart -->
+        <div class="col-lg-7">
+            <div class="glass-card p-4 h-100">
+                <h5 class="font-heading mb-3"><i class="bi bi-graph-up text-primary me-2"></i>Class Mastery Trend</h5>
+                <div class="chart-container position-relative" style="height: 280px;">
+                    <canvas id="chart-performance-trends"></canvas>
+                </div>
+            </div>
+        </div>
+        <!-- Gap Distribution Doughnut -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4 h-100">
+                <h5 class="font-heading mb-3"><i class="bi bi-pie-chart text-primary me-2"></i>Concept Gaps Share</h5>
+                <div class="chart-container position-relative" style="height: 280px;">
+                    <canvas id="chart-learning-gaps"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student-vs-Concept Diagnostic Heatmap -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="font-heading mb-0"><i class="bi bi-grid-3x3-gap text-primary me-2"></i>Student-vs-Concept Mastery Heatmap</h5>
+                    <div class="d-flex align-items-center gap-2 small text-muted">
+                        <span class="d-inline-block bg-danger rounded" style="width: 12px; height: 12px;"></span> Gap (<40%)
+                        <span class="d-inline-block bg-warning rounded" style="width: 12px; height: 12px;"></span> Dev (40-75%)
+                        <span class="d-inline-block bg-success rounded" style="width: 12px; height: 12px;"></span> Mastered (>75%)
+                    </div>
+                </div>
+                <p class="text-muted small mb-4">A cell grid mapping individual student performance to targeted skill branches. Allows direct identification of system-wide concept gaps.</p>
+                
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle text-center small">
+                        <thead>
+                            <tr class="bg-body-secondary">
+                                <th class="text-start" style="width: 200px;">Student Name</th>
+                                <th>Times Tables</th>
+                                <th>Multiplication</th>
+                                <th>Division</th>
+                                <th>Fractions</th>
+                                <th>Decimals</th>
+                                <th>Equations</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-start fw-semibold">Alex Mercer</td>
+                                <td class="bg-success text-white">95%</td>
+                                <td class="bg-success text-white">88%</td>
+                                <td class="bg-warning text-dark">64%</td>
+                                <td class="bg-danger text-white">32%</td>
+                                <td class="bg-warning text-dark">50%</td>
+                                <td class="bg-danger text-white">18%</td>
+                            </tr>
+                            <tr>
+                                <td class="text-start fw-semibold">Clara Oswald</td>
+                                <td class="bg-success text-white">100%</td>
+                                <td class="bg-success text-white">96%</td>
+                                <td class="bg-success text-white">92%</td>
+                                <td class="bg-success text-white">85%</td>
+                                <td class="bg-success text-white">89%</td>
+                                <td class="bg-warning text-dark">72%</td>
+                            </tr>
+                            <tr>
+                                <td class="text-start fw-semibold">Danny Pink</td>
+                                <td class="bg-success text-white">80%</td>
+                                <td class="bg-warning text-dark">70%</td>
+                                <td class="bg-danger text-white">35%</td>
+                                <td class="bg-danger text-white">28%</td>
+                                <td class="bg-warning text-dark">42%</td>
+                                <td class="bg-danger text-white">10%</td>
+                            </tr>
+                            <tr>
+                                <td class="text-start fw-semibold">Sarah Jane</td>
+                                <td class="bg-success text-white">92%</td>
+                                <td class="bg-success text-white">85%</td>
+                                <td class="bg-success text-white">78%</td>
+                                <td class="bg-warning text-dark">60%</td>
+                                <td class="bg-success text-white">76%</td>
+                                <td class="bg-warning text-dark">55%</td>
+                            </tr>
+                            <tr>
+                                <td class="text-start fw-semibold">Rory Williams</td>
+                                <td class="bg-warning text-dark">75%</td>
+                                <td class="bg-warning text-dark">68%</td>
+                                <td class="bg-warning text-dark">60%</td>
+                                <td class="bg-danger text-white">38%</td>
+                                <td class="bg-danger text-white">30%</td>
+                                <td class="bg-danger text-white">22%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Rankings Table -->
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <h5 class="font-heading mb-3"><i class="bi bi-sort-down text-primary me-2"></i>Student Performance Ranking</h5>
+                
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr class="text-muted small">
+                                <th>Rank</th>
+                                <th>Student</th>
+                                <th>Average Mastery</th>
+                                <th>Gaps Solved</th>
+                                <th>Last Assessment</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold">1</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px; font-size: 0.8rem;">CO</div>
+                                        <span>Clara Oswald</span>
+                                    </div>
+                                </td>
+                                <td class="fw-bold">89.0%</td>
+                                <td>14 of 14</td>
+                                <td>June 02, 2026</td>
+                                <td><span class="badge bg-success-subtle text-success rounded-pill">Completed</span></td>
+                                <td class="text-end"><a href="{% url 'frontend:report_detail' 1 %}" class="btn btn-sm btn-outline-custom">View Report</a></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">2</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px; font-size: 0.8rem;">SJ</div>
+                                        <span>Sarah Jane</span>
+                                    </div>
+                                </td>
+                                <td class="fw-bold">76.5%</td>
+                                <td>11 of 13</td>
+                                <td>June 03, 2026</td>
+                                <td><span class="badge bg-success-subtle text-success rounded-pill">Completed</span></td>
+                                <td class="text-end"><a href="{% url 'frontend:report_detail' 1 %}" class="btn btn-sm btn-outline-custom">View Report</a></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">3</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px; font-size: 0.8rem;">AM</div>
+                                        <span>Alex Mercer</span>
+                                    </div>
+                                </td>
+                                <td class="fw-bold">58.0%</td>
+                                <td>6 of 12</td>
+                                <td>June 03, 2026</td>
+                                <td><span class="badge bg-warning-subtle text-warning rounded-pill">Active</span></td>
+                                <td class="text-end"><a href="{% url 'frontend:report_detail' 1 %}" class="btn btn-sm btn-outline-custom">View Report</a></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">4</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px; font-size: 0.8rem;">RW</div>
+                                        <span>Rory Williams</span>
+                                    </div>
+                                </td>
+                                <td class="fw-bold">47.5%</td>
+                                <td>4 of 12</td>
+                                <td>May 29, 2026</td>
+                                <td><span class="badge bg-secondary-subtle text-secondary rounded-pill">Draft</span></td>
+                                <td class="text-end"><a href="{% url 'frontend:report_detail' 1 %}" class="btn btn-sm btn-outline-custom">View Report</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

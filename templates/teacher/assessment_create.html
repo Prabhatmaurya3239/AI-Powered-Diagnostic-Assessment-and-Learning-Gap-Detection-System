@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Assessment | CogniFlow AI{% endblock %}
+
+{% block content %}
+{% block show_sidebar %}True{% endblock %}
+{% block user_role %}teacher{% endblock %}
+{% block active_page %}assessments{% endblock %}
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a href="{% url 'frontend:assessments_list' %}" class="text-decoration-none">Assessments</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Create</li>
+                </ol>
+            </nav>
+            <h2 class="font-heading fw-bold mb-0">Create New Diagnostic Assessment</h2>
+        </div>
+        <div>
+            <a href="{% url 'frontend:assessments_list' %}" class="btn btn-outline-custom me-2">Cancel</a>
+            <a href="{% url 'frontend:assessments_list' %}" class="btn btn-primary-custom">Save Assessment</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Assessment Parameters Forms -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4 h-100">
+                <h5 class="font-heading mb-4"><i class="bi bi-gear-fill me-2 text-primary"></i>Assessment Details</h5>
+                
+                <div class="mb-3">
+                    <label for="title" class="form-label small fw-semibold">Assessment Title</label>
+                    <input type="text" id="title" class="form-control border-color" placeholder="e.g., Fractions & Ratios Diagnostic" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label small fw-semibold">Description / Syllabus Scope</label>
+                    <textarea id="description" rows="3" class="form-control border-color" placeholder="e.g., A review of common denominators, simplifying fractions, division of fractions and simple ratio proportions."></textarea>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label for="duration" class="form-label small fw-semibold">Duration (mins)</label>
+                        <input type="number" id="duration" class="form-control border-color" value="45" required>
+                    </div>
+                    <div class="col-6">
+                        <label for="access_code" class="form-label small fw-semibold">Access Invite Code</label>
+                        <input type="text" id="access_code" class="form-control border-color text-uppercase" value="MATH-FRAC-8B" required>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label for="start_date" class="form-label small fw-semibold">Start Date</label>
+                        <input type="date" id="start_date" class="form-control border-color" value="2026-06-03">
+                    </div>
+                    <div class="col-6">
+                        <label for="end_date" class="form-label small fw-semibold">End Date</label>
+                        <input type="date" id="end_date" class="form-control border-color" value="2026-06-10">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Interactive Drag & Drop Builder -->
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="font-heading mb-0"><i class="bi bi-hammer me-2 text-primary"></i>Question Builder</h5>
+                    <span class="badge bg-primary rounded-pill small">Adaptive Grading</span>
+                </div>
+                <p class="text-muted small mb-4">Drag question types from the toolbox below and drop them into the compiler area to build your test.</p>
+
+                <!-- Drag-and-drop source panel toolbox -->
+                <div class="bg-body-secondary p-3 rounded-4 mb-4" id="question-type-toolbox">
+                    <div class="small fw-semibold text-secondary mb-2 text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.05em;">Toolbox (Drag items)</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <div class="btn btn-sm btn-light border btn-toolbox-item d-flex align-items-center gap-2" draggable="true" data-type="MCQ" style="cursor: grab;">
+                            <i class="bi bi-grip-vertical text-muted"></i>
+                            <span class="badge bg-primary">MCQ</span>
+                            <span class="small text-secondary">Multiple Choice</span>
+                        </div>
+                        <div class="btn btn-sm btn-light border btn-toolbox-item d-flex align-items-center gap-2" draggable="true" data-type="Numerical" style="cursor: grab;">
+                            <i class="bi bi-grip-vertical text-muted"></i>
+                            <span class="badge bg-success">Numerical</span>
+                            <span class="small text-secondary">Exact Answer</span>
+                        </div>
+                        <div class="btn btn-sm btn-light border btn-toolbox-item d-flex align-items-center gap-2" draggable="true" data-type="ShortAnswer" style="cursor: grab;">
+                            <i class="bi bi-grip-vertical text-muted"></i>
+                            <span class="badge bg-info text-white">Short Answer</span>
+                            <span class="small text-secondary">AI NLP Scanned</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropzone compiler area -->
+                <div class="builder-column" id="assessment-builder-list">
+                    
+                    <!-- Preloaded default card so builder doesn't start empty -->
+                    <div class="builder-item">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-primary">Multiple Choice (MCQ)</span>
+                            <button class="btn btn-sm btn-outline-danger border-0 p-0" onclick="this.closest('.builder-item').remove();"><i class="bi bi-trash-fill"></i></button>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label font-bold small">Question Text</label>
+                            <input type="text" class="form-control" value="What is the value of 3/4 divided by 2/3?">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6"><input type="text" class="form-control form-control-sm border-success" value="9/8 (Correct)"></div>
+                            <div class="col-6"><input type="text" class="form-control form-control-sm" value="1/2"></div>
+                            <div class="col-6"><input type="text" class="form-control form-control-sm" value="5/7"></div>
+                            <div class="col-6"><input type="text" class="form-control form-control-sm" value="6/12"></div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <select class="form-select form-select-sm w-50">
+                                <option>Link to Skill: Fractions</option>
+                                <option>Link to Skill: Multiplication</option>
+                            </select>
+                            <input type="number" class="form-control form-control-sm w-25 text-end" value="10">
+                        </div>
+                    </div>
+
+                    <div class="builder-placeholder text-center py-5 text-muted">
+                        <i class="bi bi-plus-circle fs-2 mb-2"></i>
+                        <p class="mb-0 small">Drag question items from the toolbox above and drop them here.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

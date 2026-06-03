@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Diagnostic Report Card | CogniFlow AI{% endblock %}
+
+{% block content %}
+{% block show_sidebar %}True{% endblock %}
+{% block user_role %}teacher{% endblock %}
+{% block active_page %}reports{% endblock %}
+
+<div class="container py-4">
+    <!-- Header Controls (Hidden on Print) -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom no-print">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a href="{% url 'frontend:teacher_dashboard' %}" class="text-decoration-none">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Student Report</li>
+                </ol>
+            </nav>
+            <h2 class="font-heading fw-bold mb-0">Student Diagnostic Report</h2>
+        </div>
+        <div>
+            <button class="btn btn-outline-custom me-2" onclick="window.print();">
+                <i class="bi bi-printer me-1"></i> Print / Save PDF
+            </button>
+            <a href="{% url 'frontend:teacher_dashboard' %}" class="btn btn-primary-custom">Return Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Printable Report Card Page Wrapper -->
+    <div class="card border-0 bg-white p-4 p-md-5 rounded-4 shadow-lg text-dark">
+        <!-- Academic Header -->
+        <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4">
+            <div>
+                <h3 class="font-heading fw-bold text-primary mb-1">CogniFlow AI Diagnostic Assessment</h3>
+                <p class="text-muted mb-0 small">Cognitive Diagnostic Modeling & Conceptual Gap Map Report</p>
+            </div>
+            <div class="text-end">
+                <div class="fw-bold" style="font-size: 1.1rem;">Report ID: <strong>{{ student.id }}</strong></div>
+                <div class="text-muted small">Generated: June 03, 2026</div>
+            </div>
+        </div>
+
+        <!-- Student Information Grid -->
+        <div class="row g-3 mb-4 p-3 bg-light rounded-3 border">
+            <div class="col-sm-6 col-md-3">
+                <div class="text-muted small fw-semibold">Student Name</div>
+                <div class="fw-bold">{{ student.name }}</div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="text-muted small fw-semibold">Grade/Section</div>
+                <div class="fw-bold">{{ student.grade }} ({{ student.class }})</div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="text-muted small fw-semibold">Overall Score</div>
+                <div class="fw-bold text-primary">{{ summary.overall_score }} ({{ summary.mastery_level }})</div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="text-muted small fw-semibold">Last Assessed Date</div>
+                <div class="fw-bold">{{ student.last_assessed }}</div>
+            </div>
+        </div>
+
+        <!-- Performance Summary Section -->
+        <div class="mb-4.5">
+            <h5 class="font-heading border-bottom pb-2 mb-3 text-secondary">1. Performance Summary</h5>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <p class="leading-relaxed text-secondary small">
+                        Alex Mercer was evaluated against 4 mathematical skill units. The student shows adequate performance in basic operations (<strong>Times Tables</strong> and <strong>Multiplication</strong>) but fails to isolate algebraic terms due to conceptual gaps in <strong>Fraction Division</strong>.
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered small">
+                            <tbody>
+                                <tr>
+                                    <td class="bg-light fw-semibold" style="width: 50%;">Class Average Score</td>
+                                    <td>74.5%</td>
+                                </tr>
+                                <tr>
+                                    <td class="bg-light fw-semibold">Student Class Rank</td>
+                                    <td>{{ summary.rank_in_class }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="bg-light fw-semibold">Diagnostic Time Spent</td>
+                                    <td>{{ summary.test_duration }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skill Mastery Matrix -->
+        <div class="mb-4.5">
+            <h5 class="font-heading border-bottom pb-2 mb-3 text-secondary">2. Skill Mastery Matrix</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped align-middle small text-center">
+                    <thead>
+                        <tr class="bg-light">
+                            <th class="text-start">Target Skill Concept</th>
+                            <th style="width: 150px;">Score</th>
+                            <th style="width: 180px;">Mastery Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sk in skills %}
+                            <tr>
+                                <td class="text-start fw-semibold">{{ sk.name }}</td>
+                                <td>{{ sk.score }}%</td>
+                                <td>
+                                    <span class="badge bg-{{ sk.status_class }}-subtle text-{{ sk.status_class }} rounded-pill px-3 py-1 fw-bold">
+                                        {{ sk.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Detected Learning Gaps (Root Cause) -->
+        <div class="mb-4.5">
+            <h5 class="font-heading border-bottom pb-2 mb-3 text-secondary">3. Learning Gaps & Root Cause Analysis</h5>
+            {% for gap in gaps %}
+                <div class="p-3 bg-light rounded-3 border mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-danger text-white rounded-pill px-2.5 py-0.5 me-2 small">{{ gap.priority }} Priority</span>
+                        <h6 class="fw-bold font-heading mb-0 text-danger">{{ gap.concept }}</h6>
+                    </div>
+                    <p class="mb-0 text-secondary small">
+                        <strong>Root Cause:</strong> {{ gap.root_cause }}
+                    </p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Adaptive Recommendations -->
+        <div class="mb-4.5">
+            <h5 class="font-heading border-bottom pb-2 mb-3 text-secondary">4. Recommended Remedial Pathways</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle small">
+                    <thead>
+                        <tr class="bg-light">
+                            <th style="width: 50%;">Remedial Action Item</th>
+                            <th>Targeted Resource / Exercise Link</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rec in recommendations %}
+                            <tr>
+                                <td class="fw-semibold text-secondary">{{ rec.action }}</td>
+                                <td class="text-muted">{{ rec.resources }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Teacher Notes (Editable) -->
+        <div class="mb-4">
+            <h5 class="font-heading border-bottom pb-2 mb-3 text-secondary">5. Teacher Notes & Feedback</h5>
+            <div class="no-print mb-3">
+                <textarea id="teacher-notes" class="form-control" rows="3" placeholder="Add custom notes here to print along with report..."></textarea>
+            </div>
+            <div class="p-3 bg-light rounded-3 border d-none d-print-block" id="print-notes-target">
+                <!-- Target for printing the text typed above, handled in js if needed, fallback displayed -->
+                <p class="mb-0 small text-secondary italic">Review times tables daily for 10 minutes. Student needs to master common denominators before algebra reassessment.</p>
+            </div>
+        </div>
+
+        <!-- Signatures block -->
+        <div class="row mt-5 pt-4 border-top">
+            <div class="col-6">
+                <div class="border-top border-dark text-center pt-2 small" style="width: 200px; margin: 0 auto;">
+                    Classroom Teacher Signature
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="border-top border-dark text-center pt-2 small" style="width: 200px; margin: 0 auto;">
+                    CogniFlow Director Signature
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

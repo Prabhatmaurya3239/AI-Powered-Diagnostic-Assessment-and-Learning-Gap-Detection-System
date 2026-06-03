@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Diagnostic Assessment | CogniFlow AI{% endblock %}
+
+{% block content %}
+<!-- Configure layouts to hide default headers, sidebars and margins -->
+{% block show_sidebar %}False{% endblock %}
+
+<div class="fullscreen-assessment">
+    <!-- Assessment Header -->
+    <div class="assessment-header px-3 px-md-5">
+        <div class="d-flex align-items-center">
+            <a href="{% url 'frontend:student_dashboard' %}" class="btn btn-outline-custom border-0 p-2 me-3" title="Exit Assessment">
+                <i class="bi bi-x-lg fs-4"></i>
+            </a>
+            <div>
+                <h5 class="font-heading fw-bold mb-0 text-primary">{{ assessment_title }}</h5>
+                <span class="small text-muted" id="autosave-status">
+                    <i class="bi bi-cloud-check-fill text-success me-1"></i> Draft Auto-saved
+                </span>
+            </div>
+        </div>
+
+        <!-- Timer Countdown -->
+        <div class="d-flex align-items-center bg-danger-subtle text-danger px-3 py-2 rounded-4 fw-bold">
+            <i class="bi bi-clock-fill me-2 animate-pulse"></i>
+            <span id="timer-countdown" style="font-variant-numeric: tabular-nums;">40:00</span>
+        </div>
+    </div>
+
+    <!-- Progress Indicator Tracker Bar -->
+    <div class="progress rounded-0" style="height: 6px;">
+        <div class="progress-bar bg-primary" id="assessment-progress-fill" role="progressbar" style="width: 33.33%;" aria-valuenow="33.33" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>
+
+    <!-- Assessment Body (Question Panels) -->
+    <div class="assessment-body">
+        <div class="container" style="max-width: 720px;">
+            <div class="text-center text-muted small mb-4" id="assessment-progress-text">Question 1 of 3</div>
+
+            {% for q in questions %}
+                <div class="assessment-question-block" id="question-panel-{{ q.id }}" style="display: {% if forloop.first %}block{% else %}none{% endif %};">
+                    
+                    <!-- Question Card Container -->
+                    <div class="glass-card-no-hover p-4 p-md-5 shadow-lg border-white-10 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge bg-primary-subtle text-primary">Question {{ forloop.counter }}</span>
+                            <span class="text-muted small">Target Skill: Fractions</span>
+                        </div>
+
+                        <h4 class="font-heading mb-4">{{ q.question_text }}</h4>
+
+                        <!-- MCQ Option Cards -->
+                        {% if q.type == 'MCQ' %}
+                            <div class="mcq-container">
+                                {% for opt in q.options %}
+                                    <div class="mcq-option" data-value="{{ opt.value }}">
+                                        <div class="mcq-badge">{{ opt.value }}</div>
+                                        <span>{{ opt.text }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                        <!-- Numerical Inputs -->
+                        {% elif q.type == 'Numerical' %}
+                            <div class="numerical-container">
+                                <label for="num-ans-{{ q.id }}" class="form-label small text-secondary fw-semibold">Type your numerical answer below</label>
+                                <input type="text" id="num-ans-{{ q.id }}" class="form-control form-control-lg border-2 border-color focus-ring" style="max-width: 250px; font-weight: bold; font-size: 1.5rem;" placeholder="A/B or Number" autocomplete="off">
+                            </div>
+
+                        <!-- Short Answers -->
+                        {% elif q.type == 'ShortAnswer' %}
+                            <div class="short-answer-container">
+                                <label for="sa-ans-{{ q.id }}" class="form-label small text-secondary fw-semibold">Type your complete explanation</label>
+                                <textarea id="sa-ans-{{ q.id }}" rows="5" class="form-control border-2 border-color" placeholder="Explain your thinking process step-by-step..."></textarea>
+                                <div class="form-text text-muted small mt-2">AI evaluation models will check your explanation logic to spot structural knowledge gaps.</div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Assessment Footer (Controls) -->
+    <div class="assessment-footer px-3 px-md-5">
+        <button class="btn btn-outline-custom px-4 py-2.5" id="btn-prev-q" disabled>
+            <i class="bi bi-chevron-left me-1"></i> Back
+        </button>
+        
+        <div>
+            <button class="btn btn-primary-custom px-5 py-2.5" id="btn-next-q">
+                Next Question <i class="bi bi-chevron-right ms-1"></i>
+            </button>
+            <a href="{% url 'frontend:result_analysis' 1 %}" class="btn btn-success px-5 py-2.5" id="btn-submit-assessment" style="display: none;">
+                Submit Assessment <i class="bi bi-check-circle-fill ms-1"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

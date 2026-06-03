@@ -20,6 +20,8 @@ RUN mkdir -p staticfiles
 
 # Collect static files
 RUN python manage.py collectstatic --noinput || true
+RUN python manage.py makemigrations || true
+RUN python manage.py migrate || true
 
 # Run migrations and start server
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "4"]

@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'recommendations',
     'ai_engine',
     'reports',
+    'frontend',
 ]
 
 MIDDLEWARE = [

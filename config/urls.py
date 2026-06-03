@@ -24,6 +24,9 @@ urlpatterns = [
     path('api/recommendations/', include('recommendations.urls')),
     path('api/ai/', include('ai_engine.urls')),
     path('api/reports/', include('reports.urls')),
+
+    # Frontend UI
+    path('', include('frontend.urls')),
 ]
 
 # Static and media files

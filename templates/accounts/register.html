@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account - CogniFlow AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+        <div class="col-md-7 col-lg-6">
+            <div class="glass-card p-4 p-sm-5 shadow-2xl border-white-10">
+                <div class="text-center mb-4">
+                    <i class="bi bi-cpu-fill text-primary fs-1 mb-2"></i>
+                    <h2 class="font-heading fw-bold">Get Started Free</h2>
+                    <p class="text-muted small">Begin mapping skills and diagnosing gaps</p>
+                </div>
+
+                <form method="GET" action="{% url 'frontend:student_dashboard' %}">
+                    <!-- Name Fields -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label for="first_name" class="form-label small fw-semibold">First Name</label>
+                            <input type="text" id="first_name" class="form-control border-color" placeholder="Alex" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="last_name" class="form-label small fw-semibold">Last Name</label>
+                            <input type="text" id="last_name" class="form-control border-color" placeholder="Mercer" required>
+                        </div>
+                    </div>
+
+                    <!-- Email Field -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label small fw-semibold">Email Address</label>
+                        <input type="email" id="email" class="form-control border-color" placeholder="alex.mercer@school.edu" required>
+                    </div>
+
+                    <!-- Role Switcher -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold d-block">Select Your Role</label>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="role" id="role-student" checked autocomplete="off">
+                                <label class="btn btn-outline-custom w-100 py-3 d-flex flex-column align-items-center gap-1" for="role-student">
+                                    <i class="bi bi-person-workspace fs-4"></i>
+                                    <span class="fw-bold">Student</span>
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="role" id="role-teacher" autocomplete="off">
+                                <label class="btn btn-outline-custom w-100 py-3 d-flex flex-column align-items-center gap-1" for="role-teacher">
+                                    <i class="bi bi-mortarboard fs-4"></i>
+                                    <span class="fw-bold">Teacher</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Invitation/Access Code (conditional display logic helper, visible by default with minor description) -->
+                    <div class="mb-3" id="access-code-group">
+                        <label for="access_code" class="form-label small fw-semibold">Classroom Access Code (Optional)</label>
+                        <input type="text" id="access_code" class="form-control border-color" placeholder="e.g. MATH-8A-2026">
+                        <div class="form-text text-muted small" style="font-size: 0.75rem;">Your teacher will provide this if you are joining an existing class.</div>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="mb-4">
+                        <label for="password" class="form-label small fw-semibold">Password</label>
+                        <input type="password" id="password" class="form-control border-color" placeholder="At least 8 characters" required>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2.5 mb-3">
+                        Create Account <i class="bi bi-person-plus-fill ms-1"></i>
+                    </button>
+                </form>
+
+                <div class="text-center mt-3">
+                    <p class="text-muted small mb-0">Already have an account? <a href="{% url 'frontend:login' %}" class="text-decoration-none fw-bold">Sign In</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
